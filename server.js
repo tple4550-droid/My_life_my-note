@@ -73,4 +73,9 @@ app.delete('/delete/:fileId', async (req, res) => {
     }
 });
 
+// ⚠️ အရေးကြီးဆုံး အသစ်ထည့်လိုက်တဲ့အပိုင်း (HTML ကို ပြပေးဖို့)
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 app.listen(process.env.PORT || 3000, () => console.log(`Server running on port 3000`));
