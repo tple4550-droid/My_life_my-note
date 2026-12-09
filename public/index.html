@@ -1403,6 +1403,7 @@ async function popupDeleteNote(id) {
       }
     }
   }
+
   notes = notes.filter(n => n.id !== id);
   saveData();
   render();
@@ -1538,7 +1539,7 @@ async function saveNote() {
 
   const uploadedMedia = [];
   for (const file of pendingFiles) {
-    if (file.data.startsWith('http')) { // ရှိပြီးသား ဖိုင်ဆိုရင်
+    if (file.data.startsWith('http')) {
       uploadedMedia.push(file);
       continue;
     }
@@ -1548,7 +1549,6 @@ async function saveNote() {
     formData.append('file', blob, file.name);
 
     try {
-      // ဒီနေရာမှာ Render ရဲ့ Link အပြည့်အစုံကို ထည့်ရပါမယ်
       const res = await fetch('/upload', { method: 'POST', body: formData });
       const result = await res.json();
       
@@ -1556,7 +1556,7 @@ async function saveNote() {
         uploadedMedia.push({
           type: file.type,
           name: file.name,
-          data: result.downloadLink,
+          data: result.downloadLink, // Drive က link ကို သိမ်းမယ်
           fileId: result.fileId
         });
       } else {
@@ -1564,15 +1564,13 @@ async function saveNote() {
       }
     } catch (err) {
       console.error(err);
-      showToast('⚠️ ကွန်ရက် အမှားအယွင်း', 'error');
+      showToast('⚠️ ကွန်ရက် အမှားအယွင်း (Backend run နေလား စစ်ပါ)', 'error');
       saveBtn.textContent = originalText;
       saveBtn.disabled = false;
       return;
     }
   }
 
-  // ... အောက်ကကျန်တဲ့ note သိမ်းတဲ့အပိုင်း (အရင်အတိုင်း) ...
-  // Note ကို သိမ်းမယ်
   if (editingId) {
     const idx = notes.findIndex(n => n.id === editingId);
     if (idx !== -1) {
@@ -1601,7 +1599,6 @@ async function saveNote() {
   saveBtn.textContent = originalText;
   saveBtn.disabled = false;
 }
-
 /* ============ DETAIL ============ */
 function openDetail(id) {
   const note = notes.find(n => n.id === id);
